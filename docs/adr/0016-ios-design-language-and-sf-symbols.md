@@ -1,6 +1,6 @@
 # ADR 0016 — iOS design language, and SF Symbols only in the iPhone app
 
-**Status:** accepted · **Date:** 2026-10-24 · Replaces the "night watch" visual design (navy theme, lamp mark)
+**Status:** accepted for the web app; its iPhone-app part (the SF Symbols export) is superseded by ADR 0017 · **Date:** 2026-10-24 · Replaces the "night watch" visual design (navy theme, lamp mark)
 
 ## Context
 Jeya wanted Beacon to feel like an Apple product on the iPhone: Apple's own icons (SF Symbols, from the SF Symbols app installed on the Mac), the iOS 26 Liquid Glass look, and a dark mode that matches iOS exactly, with no decorative animation. Two constraints:

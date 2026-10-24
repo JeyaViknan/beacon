@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { currentInstallEnv, dismissInstallTip, shouldShowInstallTip } from "../lib/install";
-import { isNativeApp } from "../lib/platform";
 import { Icon } from "./Icon";
 
 export function InstallTip() {
-  const [visible, setVisible] = useState(() => !isNativeApp() && shouldShowInstallTip(currentInstallEnv()));
+  const [visible, setVisible] = useState(() => shouldShowInstallTip(currentInstallEnv()));
   if (!visible) return null;
   return (
     <div className="flex items-start gap-3 rounded-[26px] bg-cell py-3 pr-2 pl-4" role="note">

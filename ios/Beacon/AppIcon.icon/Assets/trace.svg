@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Beacon's mark (scripts/gen_icons.py): a live trace with one heartbeat, ending in the beacon dot. -->
+  <polyline points="174,548 369,548 445,312 538,763 609,466 655,548 742,548" fill="none" stroke="#ffffff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="829" cy="548" r="53" fill="#ffffff"/>
+</svg>

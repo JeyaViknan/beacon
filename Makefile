@@ -3,7 +3,7 @@ VENV ?= .venv
 PY ?= $(VENV)/bin/python
 TF_MAIN := infra/main
 
-.PHONY: help setup lint fmt test build web validate plan apply deploy-web secrets vapid hash test-alarm demo-break demo-fix demo-status clean
+.PHONY: help setup lint fmt test build web ios validate plan apply deploy-web secrets vapid hash test-alarm demo-break demo-fix demo-status clean
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -28,6 +28,9 @@ build: ## Build Lambda zips into dist/ (arm64)
 
 web: ## Frontend: install, typecheck, lint, test, build
 	cd web && npm ci && npm run typecheck && npm run lint && npm test && npm run build
+
+ios: ## iPhone app: build and run the Swift tests in the iOS Simulator (needs Xcode 26+)
+	xcodebuild -project ios/Beacon.xcodeproj -scheme Beacon -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath ios/build test -quiet
 
 validate: ## terraform fmt check + validate (no backend, no credentials needed)
 	terraform fmt -check -recursive infra

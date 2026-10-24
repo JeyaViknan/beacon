@@ -1,9 +1,7 @@
 /**
- * Every symbol Beacon draws, by its SF Symbols name (ADR 0016).
- *
- * The iPhone app build exports these from the SF Symbols app on the Mac
- * (scripts/export_sf_symbols.sh -> web/.symbols/, never committed). Everything else
- * (the web app, tests, CI) uses the look-alikes in ./fallback.ts.
+ * Every symbol the web app draws, by its SF Symbols name (ADR 0016). The shapes are Beacon's own
+ * look-alikes in ./fallback.ts: SF Symbols are licensed for Apple-platform apps, and the native
+ * iPhone app (ios/) gets the real ones from the system.
  */
 export const SYMBOL_NAMES = [
   // Navigation and actions

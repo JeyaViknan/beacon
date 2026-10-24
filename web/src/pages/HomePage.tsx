@@ -7,7 +7,6 @@ import { GlassButton, Screen } from "../components/Layout";
 import { Segmented } from "../components/List";
 import { ProductRow } from "../components/ProductCard";
 import { RelativeTime } from "../components/RelativeTime";
-import { tapFeedback } from "../lib/platform";
 import { useProducts, useSummary } from "../lib/queries";
 import { STATUS, sortProducts } from "../lib/status";
 import type { Kind, Status, Summary } from "../lib/types";
@@ -43,7 +42,6 @@ export default function HomePage() {
             label="Refresh"
             symbol="arrow.clockwise"
             onClick={() => {
-              void tapFeedback();
               void products.refetch();
               void summary.refetch();
             }}

@@ -1,12 +1,8 @@
 import type { SymbolDef, SymbolName } from "./names";
 
-/**
- * Beacon's own look-alikes for the SF Symbols it uses. These ship in
- * the public web app and the repo; the iPhone app swaps in the real SF Symbols (ADR 0016).
- */
+/** Beacon's own look-alikes for the SF Symbols the web app uses (ADR 0016). */
 
-// Drawn on 0..24, framed at 30 so a 20-unit circle fills 2/3 of the box, as SF Symbols do in
-// the exported frame: the two sets render at the same size.
+// Drawn on 0..24, framed at 30 so a 20-unit circle fills 2/3 of the box, as SF Symbols do.
 const BOX = "-3 -3 30 30";
 const stroke = (d: string, width = 1.8) =>
   `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;

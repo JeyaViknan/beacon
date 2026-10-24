@@ -1,17 +1,22 @@
-# Native iOS app (Capacitor) — interview notes
+# Native iPhone app (SwiftUI) — interview notes
 
-**Built:** the existing React app packaged as a native iPhone app with Capacitor 8 (`web/ios`, Swift Package Manager): Beacon icon and launch screen, status bar styling, haptic taps, portrait only. The API allows the app's origin (`capacitor://localhost`) via CORS. Signed with a free Apple ID (ADR 0015).
+**Built:** a native SwiftUI app (`ios/`, iOS 26+) over the same REST API as the web app. It has:
+- a `TabView` with a badge and minimize-on-scroll, `NavigationStack`s, and inset grouped `List` / `Form`;
+- Swift Charts, sheets with glass ✕/✓, pull-to-refresh, haptics, and system SF Symbols;
+- a JWT in the Keychain, an Icon Composer icon, and a `-mock` mode on sample data.
+
+The first version was a Capacitor wrapper (ADR 0015); ADR 0017 replaced it.
 
 **Why this design:**
-- **One codebase, two clients:** the PWA (with Web Push) and the native app share every screen. Native-only code sits behind `isNativeApp()` and is lazy-loaded.
-- **Bundled assets, not a remote URL:** the app opens instantly and works on a poor network; only API calls go out.
-- **CORS done narrowly:** one extra origin. Preflights still need CloudFront's secret, and real requests still need the JWT. CORS isn't auth; it only lets the app *read* responses.
-- **Apple's design language (ADR 0016):** system colours (pure black dark mode), system font, inset grouped lists, Liquid Glass bars, no decorative motion. SF Symbols are exported from the Mac's SF Symbols app at build time and never committed (Apple licenses them for Apple platforms only); the public web app uses look-alikes.
-- **No paid program:** native push (APNs) needs Apple's $99/year Developer Program, so alerts come by email and through the web app's push. Adding APNs later is additive: capability + key in SSM + notifier sender.
+- **Real Liquid Glass needs real components.** Apple applies it to standard SwiftUI/UIKit bars, sheets and controls built with the iOS 26 SDK. Web content (WKWebView) has no public API for it, so the wrapper could only imitate it with CSS blur.
+- **Standard over custom.** No custom glass views: Apple advises using glass sparingly and letting the system style navigation. Future iOS updates restyle the app for free.
+- **One API, two clients.** The PWA stays as the Web Push client. The API contract (HANDOVER §9) is the shared boundary, and client-side validation mirrors the API's `ProductInput`.
+- **Licence-clean icons.** `Image(systemName:)` uses the system's SF Symbols, so nothing is copied. The app icon is Beacon's own mark, because Apple forbids SF Symbols in icons.
+- **Secrets stay out of the repo.** The signing team ID lives in a gitignored xcconfig; the token lives in the Keychain, this device only.
 
 **Interview questions**
-1. *Why Capacitor instead of SwiftUI?* Reuse of a tested UI; a native shell in hours instead of a rewrite in weeks. SwiftUI is the path if native UX becomes the priority.
-2. *How does the native app talk to your API?* Cross-origin HTTPS to CloudFront. The API's CORS allows only `capacitor://localhost`, and the JWT is still required.
-3. *Why no push in the native app?* APNs requires the paid Apple Developer Program. The design keeps it a drop-in addition rather than a rewrite.
-4. *What's the 7-day thing?* Apps signed with a free Personal Team expire after 7 days; reinstall from Xcode.
-5. *How did you use SF Symbols without breaking Apple's licence?* Exported at build time on the Mac, only into the iPhone app, never into the public repo or website; the web app has look-alikes behind the same names.
+1. *Why rewrite in SwiftUI instead of keeping the web wrapper?* Liquid Glass, the minimizing tab bar, sheets and haptics come free with native components. A web view can only fake them, and Apple's guidance is to use standard components.
+2. *How does the app authenticate?* POST /auth/login returns a JWT. It's stored in the Keychain (`AfterFirstUnlockThisDeviceOnly`) and sent as a Bearer token. A 401 logs the user out.
+3. *How do you test UI without production credentials?* The `-mock` launch argument swaps the network for an in-app sample server. The Swift Testing unit tests cover decoding, validation and formatting.
+4. *What is an Icon Composer `.icon` file?* A layered icon: a background fill plus glass layers. iOS renders its specular highlights and its light, dark and tinted versions.
+5. *Why no push in the native app?* APNs needs Apple's paid Developer Program, so alerts come by email and through the web app's Web Push.

@@ -1,6 +1,6 @@
 # ADR 0015 — Native iOS app with Capacitor, on a free Apple ID (alongside the web app)
 
-**Status:** accepted · **Date:** 2026-10-24 · Amends ADR 0001 and HANDOVER §1 (native app was a v1 non-goal; the owner asked for one)
+**Status:** superseded by ADR 0017 (native SwiftUI) · **Date:** 2026-10-24 · Amends ADR 0001 and HANDOVER §1 (native app was a v1 non-goal; the owner asked for one)
 
 ## Context
 After using the installed web app, Jeya wanted Beacon as a real native app on the iPhone. The constraints:

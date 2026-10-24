@@ -8,7 +8,6 @@ import { ConfirmDialog, GlassButton, Screen } from "../components/Layout";
 import { Row, RowButton, RowExternal, Section } from "../components/List";
 import { RelativeTime } from "../components/RelativeTime";
 import { StatusBadge } from "../components/StatusBadge";
-import { tapFeedback } from "../lib/platform";
 import {
   useAcknowledge,
   useChecks,
@@ -163,7 +162,6 @@ function IncidentBanner({ incident }: { incident: Incident }) {
           className="mt-4 w-full"
           disabled={ack.isPending}
           onClick={() => {
-            void tapFeedback("medium");
             ack.mutate(incident.id);
           }}
         >
@@ -217,7 +215,6 @@ function Actions({ product, justAdded }: { product: Product; justAdded: boolean 
           label={test.isPending ? "Checking…" : "Test Now"}
           disabled={test.isPending}
           onClick={() => {
-            void tapFeedback();
             test.mutate();
           }}
         />

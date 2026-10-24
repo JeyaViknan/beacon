@@ -5,7 +5,6 @@ import { ErrorNote, Skeleton } from "../components/Feedback";
 import { ConfirmDialog, Screen } from "../components/Layout";
 import { Row, RowButton, Section, Switch } from "../components/List";
 import { clearToken } from "../lib/auth";
-import { isNativeApp, tapFeedback } from "../lib/platform";
 import { enablePush, notificationPermission, pushSupport } from "../lib/push";
 import { useDemo, useHealth, usePatchSettings, useSettings, useTestNotification } from "../lib/queries";
 import type { SettingsResponse } from "../lib/types";
@@ -57,12 +56,6 @@ function Notifications({ settings }: { settings: SettingsResponse | undefined })
 
   const footer = test.isSuccess ? (
     `Test sent to ${settings?.channels.pushDevices ?? 0} device(s) and email. It should arrive within a few seconds.`
-  ) : isNativeApp() ? (
-    <>
-      This app shows Beacon's live status. Alerts reach you by <strong>email</strong> and through the{" "}
-      <strong>Beacon web app</strong> on your Home Screen, which has push notifications. Native push in this app would
-      need Apple's paid Developer Program.
-    </>
   ) : support === "needs-install" ? (
     <>
       iPhone only sends notifications to installed apps. Tap <strong>Share</strong>, then{" "}
@@ -81,7 +74,7 @@ function Notifications({ settings }: { settings: SettingsResponse | undefined })
   return (
     <div className="space-y-3">
       <Section header="Notifications" footer={footer}>
-        {!isNativeApp() && support === "supported" ? (
+        {support === "supported" ? (
           <RowButton
             tile={{ name: "bell.badge.fill", color: "var(--red)" }}
             title={busy ? "Enabling…" : permission === "granted" ? "Re-register This Device" : "Enable Notifications"}
@@ -183,7 +176,6 @@ function Demo({ data }: { data: SettingsResponse }) {
           tone="destructive"
           disabled={demo.isPending || broken}
           onClick={() => {
-            void tapFeedback("medium");
             demo.mutate("break");
           }}
         />
@@ -192,7 +184,6 @@ function Demo({ data }: { data: SettingsResponse }) {
           tone="action"
           disabled={demo.isPending || !broken}
           onClick={() => {
-            void tapFeedback("medium");
             demo.mutate("fix");
           }}
         />

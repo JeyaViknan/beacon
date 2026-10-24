@@ -128,22 +128,28 @@ CI (`.github/workflows/ci.yml`) runs on every PR and branch push. Deploys (`depl
 - Alerting setup (healthchecks.io + PagerDuty): [`docs/setup/alerting.md`](docs/setup/alerting.md).
 - Handy commands: `make test-alarm` (test page through the ops path), `make demo-break` / `make demo-fix` / `make demo-status` (demo target from the terminal).
 
-## Native iOS app (Capacitor)
+## Native iOS app (SwiftUI)
 
-The same React screens packaged as a native iPhone app (ADR 0015), designed the way iOS apps are (ADR 0016): Apple's system colours and font, inset grouped lists, Liquid Glass bars, real SF Symbols, haptics, and an app icon with iOS's default, dark and tinted appearances. It's signed with a **free Apple ID**, so there's no native push (alerts come by email and through the installed web app's push), and the app must be reinstalled every **7 days**.
+A native SwiftUI app in `ios/` (ADR 0017), built on Apple's own components, so it has iOS 26's real **Liquid Glass**:
+- **Navigation:** the floating tab bar with its gliding selection lens, which shrinks as you scroll; large titles; and glass toolbar buttons.
+- **Screens:** sheets with the glass ✕ and ✓, native lists, forms, switches and Swift Charts, pull-to-refresh, and haptics.
+- **Icons:** SF Symbols straight from the system.
+- **App icon:** a layered Icon Composer icon (`ios/Beacon/AppIcon.icon`) that iOS renders in glass, dark and tinted.
+
+It's signed with a **free Apple ID**, so there's no native push (alerts come by email and through the installed web app's push), and the app must be reinstalled every **7 days**.
 
 ```bash
-./scripts/build_ios.sh          # export SF Symbols, build the screens, copy them into web/ios
-open web/ios/App/App.xcodeproj  # then follow the steps below
+make ios                        # build + run the Swift tests in the iOS Simulator (Xcode 26+)
+open ios/Beacon.xcodeproj       # then follow the steps below
 ```
 
-`build_ios.sh` exports the symbols from the **SF Symbols** app in `/Applications` into `web/.symbols/`, which is never committed: Apple licenses SF Symbols for Apple-platform apps only. Without the app, the build uses Beacon's own look-alike icons (the ones the public web app uses).
+Run it on sample data, without a password, by adding `-mock` under **Product → Scheme → Edit Scheme → Run → Arguments**. It's handy for screenshots or as an offline demo.
 
 First install on your iPhone:
 1. **Xcode → Settings → Accounts → +** → Apple ID → sign in.
-2. In the project: **App** target → **Signing & Capabilities** → *Team*: your name (Personal Team). Keep the bundle ID `com.jeyaviknan.beacon` (or make it unique if Xcode complains).
+2. Put your team in `ios/Config/Signing.xcconfig` (gitignored): `DEVELOPMENT_TEAM = <your team ID>`. Xcode shows the ID under **Signing & Capabilities** once you pick your Personal Team.
 3. Connect the iPhone by cable, unlock it, and tap **Trust**. On the iPhone: **Settings → Privacy & Security → Developer Mode → On** (it restarts).
 4. Pick your iPhone as the run destination at the top of Xcode and press **Run (⌘R)**.
-5. The first launch is blocked until you trust the developer: **Settings → General → VPN & Device Management → your Apple ID → Trust**. Then open **Beacon**.
+5. The first launch is blocked until you trust the developer: **Settings → General → VPN & Device Management → your Apple ID → Trust**. Then open **Beacon** and log in.
 
 Every 7 days: plug in and press **Run** again. If a build seems to hang while signing, macOS is asking for keychain access: enter your Mac password and choose **Always Allow**.

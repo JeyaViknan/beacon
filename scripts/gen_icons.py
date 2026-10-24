@@ -6,9 +6,11 @@ The mark is a live monitoring trace: a flat line, one heartbeat, and a bright do
 trace is "now" (the beacon). It is Beacon's own drawing; Apple doesn't allow SF Symbols in app
 icons. Writes:
 - web/public/icons/*.png: the web app's icons (white trace on iOS green);
-- in the native project (web/ios/...): the iOS app icon in its three iOS 18+ appearances
-  (default, dark, tinted), and plain launch images in the app's light and dark backgrounds.
-The SVG favicon (web/public/favicon.svg) is the same mark, written by hand.
+- ios/Beacon/Assets.xcassets/Mark.imageset/mark.png: the same icon, for the app's login screen.
+The iPhone app's icon itself is ios/Beacon/AppIcon.icon (Icon Composer layers: this trace as a
+glass layer over a green fill; iOS renders its dark, tinted and Liquid Glass versions). The SVG
+favicon (web/public/favicon.svg) and that layer (AppIcon.icon/Assets/trace.svg) are the same
+mark, written by hand.
 """
 
 import math
@@ -18,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "web" / "public" / "icons"
-IOS_ASSETS = ROOT / "web" / "ios" / "App" / "App" / "Assets.xcassets"
+MARK = ROOT / "ios" / "Beacon" / "Assets.xcassets" / "Mark.imageset" / "mark.png"
 
 # The trace, in 0..1 icon coordinates (y down), and the dot at its leading edge.
 TRACE = [
@@ -34,10 +36,7 @@ DOT = (0.81, 0.535)
 STROKE = 0.064  # line width
 DOT_R = 0.052
 
-GREEN_TOP, GREEN_BOTTOM = (92, 226, 124), (24, 166, 72)  # the default icon's background
-DARK_TOP, DARK_BOTTOM = (44, 44, 46), (8, 8, 9)  # dark appearance background
-TRACE_DARK_TOP, TRACE_DARK_BOTTOM = (122, 240, 150), (48, 209, 88)  # systemGreen, lit from above
-LIGHT_BG, DARK_BG = (242, 242, 247), (0, 0, 0)  # systemGroupedBackground, for launch images
+GREEN_TOP, GREEN_BOTTOM = (92, 226, 124), (24, 166, 72)  # the icon's background
 
 
 def clamp(x: float) -> float:
@@ -68,8 +67,7 @@ def mark_distance(x: float, y: float, scale: float) -> float:
 
 
 def render(size: int, style: str, scale: float = 1.0) -> bytes:
-    """RGBA rows in one style: "green" (the default icon), "dark", "tinted" (grayscale), or
-    "badge" (white on clear)."""
+    """RGBA rows: "green" (the icon) or "badge" (white on clear, for notifications)."""
     px = 1.0 / size
     rows = bytearray()
     for j in range(size):
@@ -82,10 +80,6 @@ def render(size: int, style: str, scale: float = 1.0) -> bytes:
                 # A soft highlight across the top, as Apple's icons are lit from above.
                 lift = 0.10 * clamp(1 - math.hypot((x - 0.5) * 1.1, y + 0.15) / 0.9)
                 bg = [c + (255 - c) * lift for c in bg]
-            elif style == "dark":
-                bg = mix(DARK_TOP, DARK_BOTTOM, y)
-            elif style == "tinted":
-                bg = [0.0, 0.0, 0.0]
             else:
                 bg = [255.0, 255.0, 255.0]
             alpha = 0.0 if style == "badge" else 1.0
@@ -99,19 +93,10 @@ def render(size: int, style: str, scale: float = 1.0) -> bytes:
                     bg = [c * (1 - shade) for c in bg]
                 cover = clamp(0.5 - d / px)
                 if cover:
-                    if style == "dark":
-                        ink = mix(TRACE_DARK_TOP, TRACE_DARK_BOTTOM, clamp((y - 0.28) / 0.5))
-                    else:
-                        ink = [255.0, 255.0, 255.0]
-                    bg = [bg[k] * (1 - cover) + ink[k] * cover for k in range(3)]
+                    bg = [c * (1 - cover) + 255.0 * cover for c in bg]
                     alpha = max(alpha, cover)
             rows += bytes(round(c) for c in bg) + bytes([round(alpha * 255)])
     return bytes(rows)
-
-
-def solid(size: int, color: tuple[int, int, int]) -> bytes:
-    row = b"\x00" + bytes(color) * size
-    return row * size
 
 
 def png(size: int, raw: bytes, *, alpha: bool = True) -> bytes:
@@ -154,18 +139,8 @@ def main() -> None:
     (OUT / "badge-72.png").write_bytes(png(72, render(72, "badge", 1.1)))
     print(f"Wrote {len(web) + 1} icons to {OUT}")
 
-    if IOS_ASSETS.exists():
-        icons = IOS_ASSETS / "AppIcon.appiconset"
-        for name, style in (
-            ("AppIcon-1024.png", "green"),
-            ("AppIcon-1024-dark.png", "dark"),
-            ("AppIcon-1024-tinted.png", "tinted"),
-        ):
-            (icons / name).write_bytes(png(1024, render(1024, style), alpha=False))
-        splash = IOS_ASSETS / "Splash.imageset"
-        (splash / "splash-light.png").write_bytes(png(64, solid(64, LIGHT_BG), alpha=False))
-        (splash / "splash-dark.png").write_bytes(png(64, solid(64, DARK_BG), alpha=False))
-        print(f"Wrote the iOS app icon (default, dark, tinted) and launch images to {IOS_ASSETS}")
+    MARK.write_bytes(png(1024, render(1024, "green"), alpha=False))
+    print(f"Wrote the iPhone app's login mark to {MARK}")
 
 
 if __name__ == "__main__":

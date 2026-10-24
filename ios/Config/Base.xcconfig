@@ -1,0 +1,6 @@
+// Shared settings for the Beacon iPhone app (ADR 0017).
+//
+// Signing: put your Apple team in Signing.xcconfig next to this file. It's gitignored, so a
+// personal team ID never lands in the public repo:
+//   DEVELOPMENT_TEAM = ABCDE12345
+#include? "Signing.xcconfig"
