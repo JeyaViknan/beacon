@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Beacon's mark (ios/Beacon/AppIcon.icon, scripts/gen_icons.py): a light with a heartbeat and two signal rings. -->
+  <!-- Beacon's mark (ios/Beacon/AppIcon.icon, scripts/gen_icons.py): a green status lamp in a graphite bezel. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#64e383"/>
-      <stop offset="1" stop-color="#058534"/>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f5f7"/>
+      <stop offset="1" stop-color="#cbccd0"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6bd26b"/>
+      <stop offset="1" stop-color="#4fa055"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" rx="229" fill="url(#bg)"/>
-  <circle cx="512" cy="512" r="398" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="56"/>
-  <circle cx="512" cy="512" r="304" fill="none" stroke="#fff" stroke-opacity="0.36" stroke-width="64"/>
-  <circle cx="512" cy="512" r="212" fill="#fff"/>
-  <polyline points="366,524 446,524 490,428 544,616 582,496 608,524 658,524" fill="none" stroke="#139a44" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="1024" height="1024" rx="229" fill="url(#metal)"/>
+  <circle cx="512" cy="512" r="318" fill="#2c2c2e"/>
+  <circle cx="512" cy="512" r="246" fill="url(#lens)"/>
+  <circle cx="512" cy="512" r="118" fill="#78d87b"/>
 </svg>

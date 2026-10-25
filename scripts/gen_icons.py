@@ -2,13 +2,14 @@
 
     python scripts/gen_icons.py
 
-The mark is a beacon: a white light carrying a heartbeat, with two signal rings radiating from
-it, on iOS green. It is Beacon's own drawing (Apple doesn't allow SF Symbols in app icons).
+The mark is a status lamp, like the indicator light on good hardware: a green glass lens, lit
+from inside, in a graphite bezel on brushed aluminium. Green is Beacon's "all up". It is
+Beacon's own drawing (Apple doesn't allow SF Symbols in app icons).
 
-The iPhone app's icon is the Icon Composer document ios/Beacon/AppIcon.icon: the same shapes as
-separate layers (ADR 0017), which iOS renders as Liquid Glass with its dark, tinted and clear
-versions. This script draws a flat version of the same shapes for the web app, which needs
-full-bleed squares:
+The iPhone app's icon is the Icon Composer document ios/Beacon/AppIcon.icon: the bezel, the
+lit core and the glass lens as separate layers (ADR 0017), which iOS renders as Liquid Glass
+with its dark, tinted and clear versions. This script draws a flat version of the same shapes,
+coloured to match Apple's render, for the web app, which needs full-bleed squares:
 - web/public/icons/*.png: Home Screen, PWA and notification-badge icons;
 - ios/Beacon/Assets.xcassets/Mark.imageset/mark.png: the app icon as Icon Composer renders
   it (via its ictool), for the app's login screen. Skipped without Icon Composer.
@@ -27,41 +28,32 @@ ICON = ROOT / "ios" / "Beacon" / "AppIcon.icon"
 MARK = ROOT / "ios" / "Beacon" / "Assets.xcassets" / "Mark.imageset" / "mark.png"
 ICTOOL = Path("/Applications/Icon Composer.app/Contents/Executables/ictool")
 
-# The same geometry as the AppIcon.icon layers (1024-pt canvas), in 0..1 units.
-OUTER_R, OUTER_W, OUTER_ALPHA = 398 / 1024, 56 / 1024, 0.22
-INNER_R, INNER_W, INNER_ALPHA = 304 / 1024, 64 / 1024, 0.36
-LIGHT_R = 212 / 1024
-PULSE_POINTS = ((366, 524), (446, 524), (490, 428), (544, 616), (582, 496), (608, 524), (658, 524))
-PULSE = [(x / 1024, y / 1024) for x, y in PULSE_POINTS]
-PULSE_W = 44 / 1024
+# The same geometry as the AppIcon.icon layers (1024-pt canvas, all centred), in 0..1 units.
+BEZEL_R = 318 / 1024
+LENS_R = 246 / 1024
+CORE_R = 118 / 1024
 
-GREEN_TOP, GREEN_BOTTOM = (100, 227, 131), (5, 133, 52)  # the icon's gradient fill
-PULSE_GREEN = (19, 154, 68)
-WHITE = (255, 255, 255)
+# Colours sampled from Icon Composer's render, so the flat icon matches the glass one.
+METAL_TOP, METAL_BOTTOM = (244, 245, 247), (203, 204, 208)  # brushed aluminium fill
+BEZEL = (44, 44, 46)
+LENS_TOP, LENS_BOTTOM = (107, 210, 107), (79, 160, 85)  # glass lit from above
+CORE = (120, 216, 123)
 
 
 def clamp(x: float) -> float:
     return 0.0 if x < 0 else 1.0 if x > 1 else x
 
 
-def segment_distance(px: float, py: float, a: tuple[float, float], b: tuple[float, float]) -> float:
-    ax, ay = a
-    bx, by = b
-    dx, dy = bx - ax, by - ay
-    t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))
-    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+def mix(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[float, ...]:
+    return tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
 
 
-def pulse_distance(x: float, y: float) -> float:
-    return min(segment_distance(x, y, PULSE[k], PULSE[k + 1]) for k in range(len(PULSE) - 1))
-
-
-def blend(color: list[float], ink: tuple[int, int, int], alpha: float) -> list[float]:
-    return [c * (1 - alpha) + i * alpha for c, i in zip(color, ink, strict=True)]
+def blend(color: tuple[float, ...], ink: tuple[float, ...], alpha: float) -> tuple[float, ...]:
+    return tuple(c * (1 - alpha) + i * alpha for c, i in zip(color, ink, strict=True))
 
 
 def render(size: int, style: str, scale: float = 1.0) -> bytes:
-    """RGBA rows: "icon" (full-bleed, on green) or "badge" (the light, white on clear).
+    """RGBA rows: "icon" (full-bleed) or "badge" (bezel ring and core, white on clear).
 
     `scale` < 1 shrinks the mark about the centre (the maskable icon's safe zone)."""
     px = 1.0 / size
@@ -73,21 +65,21 @@ def render(size: int, style: str, scale: float = 1.0) -> bytes:
     rows = bytearray()
     for j in range(size):
         rows.append(0)  # PNG filter: none
+        t = (j + 0.5) * px
         for i in range(size):
             x = 0.5 + ((i + 0.5) * px - 0.5) / scale
-            y = 0.5 + ((j + 0.5) * px - 0.5) / scale
+            y = 0.5 + (t - 0.5) / scale
             d = math.hypot(x - 0.5, y - 0.5)
-            light = cover(d - LIGHT_R)
-            pulse = cover(pulse_distance(x, y) - PULSE_W / 2) if d < LIGHT_R else 0.0
+            bezel, lens, core = cover(d - BEZEL_R), cover(d - LENS_R), cover(d - CORE_R)
             if style == "badge":
-                rows += bytes([255, 255, 255, round(light * (1 - pulse) * 255)])
+                ring = bezel * (1 - lens)
+                rows += bytes([255, 255, 255, round(max(ring, core) * 255)])
                 continue
-            t = (j + 0.5) * px
-            color = [GREEN_TOP[k] + (GREEN_BOTTOM[k] - GREEN_TOP[k]) * t for k in range(3)]
-            color = blend(color, WHITE, OUTER_ALPHA * cover(abs(d - OUTER_R) - OUTER_W / 2))
-            color = blend(color, WHITE, INNER_ALPHA * cover(abs(d - INNER_R) - INNER_W / 2))
-            color = blend(color, WHITE, light)
-            color = blend(color, PULSE_GREEN, pulse)
+            color = mix(METAL_TOP, METAL_BOTTOM, t)
+            color = blend(color, BEZEL, bezel)
+            lens_y = clamp((y - (0.5 - LENS_R)) / (2 * LENS_R))
+            color = blend(color, mix(LENS_TOP, LENS_BOTTOM, lens_y), lens)
+            color = blend(color, CORE, core)
             rows += bytes(round(c) for c in color) + b"\xff"
     return bytes(rows)
 
@@ -129,7 +121,7 @@ def main() -> None:
     }
     for name, (size, scale) in web.items():
         (OUT / name).write_bytes(png(size, render(size, "icon", scale), alpha=False))
-    (OUT / "badge-72.png").write_bytes(png(72, render(72, "badge", 1.15)))
+    (OUT / "badge-72.png").write_bytes(png(72, render(72, "badge", 1.3)))
     print(f"Wrote {len(web) + 1} icons to {OUT}")
 
     if ICTOOL.exists():

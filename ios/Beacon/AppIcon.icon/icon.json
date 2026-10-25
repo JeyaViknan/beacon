@@ -1,103 +1,91 @@
 {
-  "fill-specializations" : [
+  "fill-specializations": [
     {
-      "value" : {
-        "linear-gradient" : [
-          "display-p3:0.39216,0.89020,0.51373,1.00000",
-          "display-p3:0.01961,0.52157,0.20392,1.00000"
+      "value": {
+        "linear-gradient": [
+          "display-p3:0.95686,0.95686,0.96471,1.00000",
+          "display-p3:0.79608,0.80000,0.81961,1.00000"
         ]
       }
     },
     {
-      "appearance" : "dark",
-      "value" : "system-dark"
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "display-p3:0.16471,0.16863,0.18039,1.00000",
+          "display-p3:0.03922,0.03922,0.04314,1.00000"
+        ]
+      }
     }
   ],
-  "groups" : [
+  "groups": [
     {
-      "name" : "Beacon",
-      "layers" : [
+      "name": "Lens",
+      "layers": [
         {
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.04706,0.08235,0.05490,1.00000"
-              }
-            }
-          ],
-          "glass" : false,
-          "image-name" : "pulse.svg",
-          "name" : "Pulse"
-        },
-        {
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.18824,0.81961,0.34510,1.00000"
-              }
-            }
-          ],
-          "glass" : true,
-          "image-name" : "light.svg",
-          "name" : "Light"
+          "name": "lens",
+          "image-name": "lens.svg",
+          "glass": true
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
       }
     },
     {
-      "name" : "Signal",
-      "layers" : [
+      "name": "Light",
+      "layers": [
         {
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.18824,0.81961,0.34510,1.00000"
-              }
-            }
-          ],
-          "glass" : true,
-          "image-name" : "inner-ring.svg",
-          "name" : "Inner ring",
-          "opacity" : 0.55
-        },
-        {
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.18824,0.81961,0.34510,1.00000"
-              }
-            }
-          ],
-          "glass" : true,
-          "image-name" : "outer-ring.svg",
-          "name" : "Outer ring",
-          "opacity" : 0.3
+          "name": "core",
+          "image-name": "core.svg",
+          "glass": false
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.3
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.0
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.4
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Bezel",
+      "layers": [
+        {
+          "name": "bezel",
+          "image-name": "bezel.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "display-p3:0.22745,0.22745,0.23529,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : "shared"
+  "supported-platforms": {
+    "squares": "shared"
   }
 }

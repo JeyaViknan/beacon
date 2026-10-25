@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!-- One layer of Beacon's app icon (ADR 0017): Icon Composer renders it as glass. -->
-  <circle cx="512" cy="512" r="304" fill="none" stroke="#ffffff" stroke-width="64"/>
+  <circle cx="512" cy="512" r="318" fill="#2C2C2E"/>
 </svg>
