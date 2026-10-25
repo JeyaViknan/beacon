@@ -3,8 +3,8 @@
     {
       "value" : {
         "linear-gradient" : [
-          "display-p3:0.36078,0.88627,0.48627,1.00000",
-          "display-p3:0.09412,0.65098,0.28235,1.00000"
+          "display-p3:0.39216,0.89020,0.51373,1.00000",
+          "display-p3:0.01961,0.52157,0.20392,1.00000"
         ]
       }
     },
@@ -15,6 +15,47 @@
   ],
   "groups" : [
     {
+      "name" : "Beacon",
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.04706,0.08235,0.05490,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "pulse.svg",
+          "name" : "Pulse"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.18824,0.81961,0.34510,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "light.svg",
+          "name" : "Light"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.5
+      }
+    },
+    {
+      "name" : "Signal",
       "layers" : [
         {
           "fill-specializations" : [
@@ -26,20 +67,28 @@
             }
           ],
           "glass" : true,
-          "image-name" : "trace.svg",
-          "name" : "trace",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "image-name" : "inner-ring.svg",
+          "name" : "Inner ring",
+          "opacity" : 0.55
+        },
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.18824,0.81961,0.34510,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "outer-ring.svg",
+          "name" : "Outer ring",
+          "opacity" : 0.3
         }
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0.3
       },
       "specular" : true,
       "translucency" : {

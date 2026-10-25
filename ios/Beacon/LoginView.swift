@@ -10,10 +10,10 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
+            // The app icon as Icon Composer renders it (scripts/gen_icons.py), already masked.
             Image(.mark)
                 .resizable()
-                .frame(width: 96, height: 96)
-                .clipShape(.rect(cornerRadius: 22, style: .continuous))
+                .frame(width: 104, height: 104)
                 .accessibilityHidden(true)
             Text("Beacon")
                 .font(.largeTitle.bold())
